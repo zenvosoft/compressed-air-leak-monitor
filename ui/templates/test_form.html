@@ -1,0 +1,6 @@
+{{define "content"}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "at" "Time" "datetime-local" "required"}}{{input .D.F "network" "Network" "text" "required" "maxlength=100"}}{{choose .D.F "method" "Method" .D.Methods "required"}}{{input .D.F "capacity" "Capacity of the compressor, m³/min" "number" "step=any" "min=0"}}</div>
+<fieldset><legend>Compressor cycles</legend><div class="form-grid">{{input .D.F "load" "Seconds under load, over several cycles" "number" "step=any" "min=0"}}{{input .D.F "idle" "Seconds without load, over the same cycles" "number" "step=any" "min=0"}}</div></fieldset>
+<fieldset><legend>Pressure drop</legend><div class="form-grid">{{input .D.F "volume" "Volume of tanks and pipes, m³" "number" "step=any" "min=0"}}{{input .D.F "start" "First pressure, bar on the gauge" "number" "step=any" "min=0"}}{{input .D.F "end" "Second pressure, bar on the gauge" "number" "step=any" "min=0"}}{{input .D.F "minutes" "Minutes between them" "number" "step=any" "min=0"}}</div></fieldset>
+{{input .D.F "note" "Note" "text" "maxlength=500"}}
+<div class="actions"><button type="submit">Calculate and save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

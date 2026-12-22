@@ -1,0 +1,16 @@
+{{define "content"}}{{$s := .D.Set}}
+<div class="page-head"><h1>Air in closed times</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<form class="filters" method="get" action="/reports">{{formerror .D.F}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{num .D.Volume}} m³</strong><span>flowed in closed times</span></div>
+<div class="stat"><strong>{{num ($s.KWh .D.Volume)}} kWh</strong><span>to compress it{{if $s.Price}}, {{num ($s.Cost .D.Volume)}} {{$s.Currency}}{{end}}</span></div>
+<div class="stat"><strong>{{num .D.Steady}} m³/h</strong><span>steady flow, average{{if $s.Price}}, {{printf "%.0f" ($s.YearlyCost .D.Steady)}} {{$s.Currency}} a year{{end}}</span></div>
+<div class="stat good"><strong>{{.D.Repaired}}</strong><span>leaks repaired and tight, {{num .D.Saved}} m³/h{{if $s.Price}}, {{printf "%.0f" ($s.YearlyCost .D.Saved)}} {{$s.Currency}} a year{{end}}{{if .D.Spent}}, spent {{num .D.Spent}} {{$s.Currency}}{{end}}</span></div>
+<div class="stat"><strong>{{.D.Open}}</strong><span>leaks to repair now, {{num .D.OpenFlow}} m³/h</span></div>
+</div>
+<h2>Meters</h2><div class="table-wrap"><table><thead><tr><th>Meter</th><th class="num">Flow in working times</th><th class="num">Steady flow, closed</th><th class="num">Share</th><th class="num">Air in closed times</th><th class="num">Hours with data</th><th class="num">Abnormal</th>{{if $s.Price}}<th class="num">Cost of closed times</th>{{end}}</tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/meters/{{.Meter.ID}}">{{.Meter.Code}}</a> {{.Meter.Name}}{{if not .Meter.Total}} <span class="hint">not in totals</span>{{end}}</td><td class="num">{{num .OpenFlow}} m³/h</td><td class="num">{{num .Steady}} m³/h</td><td class="num">{{if .OpenVolume}}{{pct .Share}}{{end}}</td><td class="num">{{num .ClosedVolume}} m³</td><td class="num">{{num .ClosedHours}}</td><td class="num">{{.Abnormal}} of {{.Closed}}</td>{{if $s.Price}}<td class="num">{{num ($s.Cost .ClosedVolume)}} {{$s.Currency}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="8" class="empty">No data in this period.</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>Steady flow by week, m³/h</h2>{{bars .D.Chart}}<p class="hint">Sum of all meters in the totals, by the Monday of the week. If a meter had no data in a week, the bar is too low.</p></section>
+<p class="hint">Only hours with data are counted, nothing is filled in. Share = steady flow in closed times ÷ average flow in working times × 100. Energy = air × {{num $s.Energy}} kWh/m³. The cost a year assumes {{$s.Hours}} hours under pressure. You save it in full only if the compressor really runs less, for example with a speed control or by switching off.</p>
+{{end}}

@@ -1,0 +1,10 @@
+{{define "history"}}<section class="card"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>{{end}}
+
+{{define "alertstatus"}}{{if eq .Status "open"}}{{badge "bad" "Open"}}{{else if eq .Status "acknowledged"}}{{badge "info" "Acknowledged"}}{{else}}{{badge "good" "Resolved"}}{{end}}{{end}}
+
+{{define "leakstatus"}}{{if eq .Status "found"}}{{badge "bad" "To repair"}}{{else if eq .Status "repaired"}}{{badge "warn" "To check"}}{{else if eq .Status "tight"}}{{badge "good" "Tight"}}{{else}}{{badge "muted" "Accepted"}}{{end}}{{end}}
+
+{{define "alerttable"}}<div class="table-wrap"><table><thead><tr><th>Alert</th><th>Meter</th><th>Closed time</th><th>What happened</th><th class="num">Above normal</th><th>Status</th></tr></thead><tbody>
+{{range .}}<tr><td><a href="/alerts/{{.ID}}">{{.No}}</a></td><td><a href="/meters/{{.Meter.ID}}">{{.Meter.Code}}</a> {{.Meter.Name}}</td><td>{{datetime .From}}</td><td>{{.Reason}}{{if .Abnormal}} <span class="hint">and {{len .Abnormal}} more since</span>{{end}}{{if .Calm}} <span class="hint">Last closed time normal again.</span>{{end}}</td><td class="num">{{num .Above}} m³/h</td><td>{{template "alertstatus" .}} {{if .FindingName}}{{.FindingName}}{{else}}{{.Plan}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No alerts.</td></tr>{{end}}</tbody></table></div>{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Leaks</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/leaks/new">Add leak</a>{{end}}</div></div>
+<form class="filters" method="get" action="/leaks">{{choose .D.F "status" "Status, empty = not closed" .D.Statuses}}{{input .D.F "q" "Search" "search"}}<button type="submit">Show</button></form>
+<p>{{.D.Pager.Total}} leaks, together {{num .D.Flow}} l/min.</p>
+<div class="table-wrap"><table><thead><tr><th>Tag</th><th>Status</th><th>Place</th><th>Part</th><th>Meter</th><th class="num">Flow</th>{{if .D.Set.Price}}<th class="num">Cost a year</th>{{end}}<th>Found</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/leaks/{{.ID}}">{{.No}}</a></td><td>{{template "leakstatus" .}}</td><td>{{.Place}}</td><td>{{.Part}}</td><td>{{if .Meter.ID}}<a href="/meters/{{.Meter.ID}}">{{.Meter.Code}}</a>{{end}}</td><td class="num">{{num .Flow}} l/min</td>{{if $.D.Set.Price}}<td class="num">{{printf "%.0f" ($.D.Set.YearlyCost .PerHour)}} {{$.D.Set.Currency}}</td>{{end}}<td>{{date .FoundAt}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No leaks found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

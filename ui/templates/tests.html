@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Leak tests</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/tests/new">Record a test</a>{{end}}</div></div>
+<p>For networks without a flow meter: measure in a closed time, with all consumers off.</p>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Network</th><th>Method</th><th class="num">Leaks</th><th class="num">Of the capacity</th>{{if .D.Set.Price}}<th class="num">Cost a year</th>{{end}}<th>By</th><th>Note</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{datetime .At}}</td><td>{{.Network}}</td><td>{{if eq .Method "cycle"}}{{num .Load}} s under load, {{num .Idle}} s without, {{num .Capacity}} m³/min{{else}}{{num .Start}} to {{num .End}} bar in {{num .Minutes}} min, {{num .Volume}} m³{{end}}</td><td class="num">{{num .Leak}} m³/h</td><td class="num">{{if .Capacity}}{{pct .Share}}{{end}}</td>{{if $.D.Set.Price}}<td class="num">{{printf "%.0f" ($.D.Set.YearlyCost .Leak)}} {{$.D.Set.Currency}}</td>{{end}}<td>{{.By}}</td><td>{{.Note}}</td><td>{{if can $ "supervisor"}}<form method="post" action="/tests/{{.ID}}/delete" data-confirm="Delete this test?">{{csrf $}}<button type="submit" class="ghost">Delete</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No tests recorded.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+<section class="card"><h2>Formulas</h2><p>Compressor cycles: leaks = capacity × time under load ÷ (time under load + time without load). Valid for a compressor that runs either fully or not at all.</p><p>Pressure drop, compressor off: leaks = volume × ln(p1 ÷ p2) ÷ time × p1 ÷ 1 bar, with absolute pressures. This is the flow at the first pressure.</p></section>
+{{end}}

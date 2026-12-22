@@ -1,0 +1,5 @@
+{{define "content"}}<section class="card narrow left"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}{{$f := .D.F}}
+{{input $f "name" "Name" "text" "required" "maxlength=60"}}
+{{range .D.Days}}{{input $f .Value .Label "text" "maxlength=100" "placeholder=closed"}}{{end}}
+<p class="hint">Write 06:00-14:00, several times separated by commas. A shift such as 22:00-06:00 ends on the next day. 00:00-24:00 is the whole day. Empty means closed.</p>{{if not .D.New}}{{checkbox $f "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

@@ -1,0 +1,21 @@
+{{define "content"}}{{$m := .D}}{{$s := .D.Set}}
+<div class="page-head"><h1>{{$m.Label}} {{badge $m.MeterRow.Kind $m.State}}</h1><div class="actions"><a class="button ghost" href="/meters/{{$m.ID}}/readings">Readings</a><a class="button ghost" href="/meters/{{$m.ID}}/times.csv">Export CSV</a>{{if can $ "supervisor"}}<a class="button ghost" href="/meters/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{$m.Area}} <span class="hint">{{$m.Calendar}}, now {{if $m.Working}}working{{else}}closed{{end}}. {{if $m.Counter}}Counter{{else}}Flow{{end}} in {{$m.Unit}}.{{if $m.Limit}} Limit {{num $m.Limit}} m³/h.{{end}}</span></p>
+<div class="stats">
+<div class="stat"><strong>{{if $m.HasFlow}}{{num $m.Flow}}{{else}}-{{end}}</strong><span>m³/h, {{if $m.LastAt.IsZero}}no reading yet{{else}}{{datetime $m.LastAt}}{{end}}</span></div>
+{{if $m.Last.ID}}<div class="stat {{if $m.Last.Kind}}bad{{end}}"><strong>{{num $m.Last.Steady}}</strong><span>m³/h steady in the last closed time</span></div>
+<div class="stat"><strong>{{if $m.Last.RefN}}{{num $m.Last.Ref}}{{else}}-{{end}}</strong><span>m³/h normal, from {{$m.Last.RefN}} closed times</span></div>
+{{if $s.Price}}<div class="stat"><strong>{{printf "%.0f" ($s.YearlyCost $m.Last.Steady)}} {{$s.Currency}}</strong><span>a year for the steady flow</span></div>{{end}}{{end}}
+</div>
+{{if $m.Last.Reason}}<p class="notice bad">{{$m.Last.Reason}}.{{if $m.AlertID}} <a href="/alerts/{{$m.AlertID}}">A-{{$m.AlertID}}</a>{{end}}</p>{{end}}
+<form class="filters" method="get" action="/meters/{{$m.ID}}">{{choose $m.F "days" "Show" $m.Ranges "required"}}<button type="submit">Show</button></form>
+{{if $m.Chart.Line}}<section class="card"><svg class="chart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="Flow, closed times shaded">{{range $m.Chart.Closed}}<rect x="{{.X}}" y="0" width="{{.W}}" height="220"/>{{end}}{{if $m.Chart.Show}}<path class="limit" d="M0 {{$m.Chart.Limit}}H1000"/>{{end}}<path d="{{$m.Chart.Line}}"/></svg><div class="scale"><span>{{datetime $m.From}}</span><span>0 to {{num $m.Chart.Top}} m³/h, closed times shaded{{if $m.Chart.Show}}, limit red{{end}}</span><span>{{datetime $m.To}}</span></div></section>{{else}}<p class="empty">No flow in this period.</p>{{end}}
+<section class="card"><h2>Steady flow of the last closed times, m³/h</h2>{{bars $m.Nights}}</section>
+<h2>Closed times</h2><div class="table-wrap"><table><thead><tr><th>From</th><th>To</th><th class="num">Hours with data</th><th class="num">Air</th><th class="num">Average</th><th class="num">Steady</th><th class="num">Peak</th><th class="num">Normal</th>{{if $s.Price}}<th class="num">Cost</th>{{end}}<th>Judgement</th></tr></thead><tbody>
+{{range $m.Rows}}<tr><td>{{datetime .From}}</td><td>{{datetime .To}}</td><td class="num">{{num .Hours}}</td><td class="num">{{num .Volume}} m³</td><td class="num">{{num .Average}}</td><td class="num">{{num .Steady}}</td><td class="num">{{num .Peak}}</td><td class="num">{{if .RefN}}{{num .Ref}}{{end}}</td>{{if $s.Price}}<td class="num">{{num ($s.Cost .Volume)}} {{$s.Currency}}</td>{{end}}<td>{{if not .Judged}}{{badge "muted" "Too few data"}}{{else if .Kind}}{{badge "bad" "Abnormal"}} {{.Reason}}{{else}}{{badge "good" "Normal"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No closed time with data yet.</td></tr>{{end}}</tbody></table></div>{{pager $m.Pager}}
+<p class="hint">Flows are in m³/h. Steady is the flow that is not undercut for more than 10 % of the time: what leaks or runs all night. Average minus steady was used for a while only. Closed times are cut at noon.</p>
+<h2>Alerts</h2>{{template "alerttable" $m.Alerts}}
+<section class="card"><h2>Open leaks behind this meter</h2>{{range $m.Leaks}}<p>{{template "leakstatus" .}} <a href="/leaks/{{.ID}}">{{.No}}</a> {{.Place}}, {{num .Flow}} l/min</p>{{else}}<p class="empty">No open leaks.</p>{{end}}</section>
+{{template "history" $m.History}}
+{{end}}

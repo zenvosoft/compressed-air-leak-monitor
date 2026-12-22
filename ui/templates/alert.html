@@ -1,0 +1,18 @@
+{{define "content"}}{{$a := .D}}{{$s := .D.Set}}
+<div class="page-head"><h1>{{$a.No}} {{template "alertstatus" $a.AlertRow}}</h1><div class="actions"><a class="button ghost" href="/meters/{{$a.Meter.ID}}">Meter</a>{{if can $ "operator"}}<a class="button ghost" href="/leaks/new?meter={{$a.Meter.ID}}">Add leak</a>{{end}}</div></div>
+<section class="card"><dl class="facts">
+<dt>Meter</dt><dd>{{$a.Meter.Label}} {{$a.Meter.Area}}</dd>
+<dt>Closed time</dt><dd>{{datetime $a.From}} to {{datetime $a.To}}</dd>
+<dt>What happened</dt><dd>{{if eq $a.Kind "rise"}}Steady flow has risen: look for a new leak or something left open.{{else if eq $a.Kind "limit"}}The steady flow is above the limit of this meter.{{else}}Air was used for a part of the time: look for a machine that was left on.{{end}} {{$a.Reason}}</dd>
+<dt>Above normal</dt><dd>{{num $a.Above}} m³/h{{if and $s.Price (ne $a.Kind "use")}}, {{printf "%.0f" ($s.YearlyCost $a.Above)}} {{$s.Currency}} a year if it stays{{end}}</dd>
+{{if ne $a.Status "resolved"}}<dt>Since then</dt><dd>{{len $a.Abnormal}} more abnormal closed times.{{if $a.Calm}} The last one was normal again: {{num $a.Last.Steady}} m³/h.{{end}}</dd>{{end}}
+{{if $a.AckBy}}<dt>Taken by</dt><dd>{{$a.AckBy}} on {{datetime $a.AckAt}}</dd>{{end}}
+{{if $a.Plan}}<dt>Plan</dt><dd>{{$a.Plan}}</dd>{{end}}
+{{if $a.Finding}}<dt>Found</dt><dd>{{$a.FindingName}}. {{$a.Note}}</dd><dt>Done</dt><dd>{{datetime $a.DoneAt}}, resolved by {{$a.ResolvedBy}}</dd>{{end}}
+</dl></section>
+{{if and (ne $a.Status "resolved") (can $ "operator")}}<div class="grid two">
+<section class="card"><h2>Take care of it</h2><form method="post" action="/alerts/{{$a.ID}}/acknowledge">{{csrf $}}{{input $a.Ack "plan" "What will be done, and when" "text" "required" "maxlength=300"}}<button type="submit">{{if eq $a.Status "open"}}Acknowledge{{else}}Change the plan{{end}}</button></form></section>
+<section class="card"><h2>Resolve</h2><form method="post" action="/alerts/{{$a.ID}}/resolve">{{csrf $}}{{formerror $a.Done}}{{choose $a.Done "finding" "What was found" $a.Findings "required"}}{{input $a.Done "done_at" "Settled on" "datetime-local" "required"}}{{textarea $a.Done "note" "Note" "maxlength=1000"}}{{checkbox $a.Done "fresh" "New permanent consumer: collect a new reference from now on"}}<p class="hint">The next closed time that begins after this and is still abnormal raises a new alert. If people worked, add the hours to the <a href="/calendars">calendar</a> too.</p><button type="submit">Resolve</button></form></section>
+</div>{{end}}
+{{template "history" .D.History}}
+{{end}}

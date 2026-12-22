@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Readings of {{.D.Meter.Code}}</h1><div class="actions"><a class="button ghost" href="/meters/{{.D.Meter.ID}}">Meter</a><a class="button ghost" href="/meters/{{.D.Meter.ID}}/readings.csv">Export CSV</a></div></div>
+<div class="grid two">
+{{if can $ "operator"}}<section class="card"><h2>Enter a reading</h2><form method="post" action="/meters/{{.D.Meter.ID}}/readings">{{csrf $}}{{input .D.F "at" "Time" "datetime-local" "required"}}{{input .D.F "value" (printf "%s in %s" (print (or (and .D.Meter.Counter "Total") "Flow")) .D.Meter.Unit) "number" "required" "step=any" "min=0"}}<button type="submit">Save</button></form></section>{{end}}
+{{if can $ "supervisor"}}<section class="card"><h2>Delete wrong readings</h2><form method="post" action="/meters/{{.D.Meter.ID}}/drop" data-confirm="Delete all readings in this time? They cannot be restored.">{{csrf $}}{{input .D.Drop "from" "From" "datetime-local" "required"}}{{input .D.Drop "to" "To" "datetime-local" "required"}}{{input .D.Drop "reason" "Reason" "text" "required" "maxlength=200"}}<button type="submit" class="danger">Delete</button></form></section>{{end}}
+</div>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th class="num">Value</th></tr></thead><tbody>{{range .D.Rows}}<tr><td>{{date .At}} {{clock .At}}</td><td class="num">{{num .Value}} {{$.D.Meter.Unit}}</td></tr>{{else}}<tr><td colspan="2" class="empty">No readings.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>Working hours</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/calendars/new">Add calendar</a>{{end}}</div></div>
+<div class="table-wrap"><table><thead><tr><th>Calendar</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th class="num">Hours a week</th><th class="num">Meters</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Name}}{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}</td>{{$w := .Week}}<td>{{index $w 1}}</td><td>{{index $w 2}}</td><td>{{index $w 3}}</td><td>{{index $w 4}}</td><td>{{index $w 5}}</td><td>{{index $w 6}}</td><td>{{index $w 0}}</td><td class="num">{{num .Hours}}</td><td class="num">{{.Meters}}</td><td>{{if can $ "supervisor"}}<a href="/calendars/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="11" class="empty">No calendar yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Holidays and special days</h2>
+{{if can $ "supervisor"}}<form class="filters" method="post" action="/exceptions/new">{{csrf $}}{{input .D.F "day" "Day" "date" "required"}}{{choose .D.F "calendar_id" "For" .D.Options "required"}}{{input .D.F "hours" "Working hours, empty = closed" "text" "maxlength=100"}}{{input .D.F "note" "Note" "text" "maxlength=100"}}<button type="submit">Add</button></form>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Day</th><th>Calendar</th><th>Working hours</th><th>Note</th><th></th></tr></thead><tbody>
+{{range .D.Days}}<tr><td>{{date .Date}}</td><td>{{.Calendar}}</td><td>{{if .Hours}}{{.Hours}}{{else}}closed{{end}}</td><td>{{.Note}}</td><td>{{if can $ "supervisor"}}<form method="post" action="/exceptions/{{.ID}}/delete">{{csrf $}}<button type="submit" class="ghost">Delete</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No special days.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+<p class="hint">Hours belong to the day on which they begin. A special day replaces its normal hours. An entry for one calendar goes before one for all. When hours change, readings that are still stored are sorted and judged again.</p>
+{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/leaks/new">Add leak</a>{{end}}</div></div>
+<div id="live" data-refresh="60">
+<div class="stats">
+<div class="stat"><strong>{{if .D.Known}}{{num .D.Steady}} m³/h{{else}}-{{end}}</strong><span>steady flow in the last closed time, {{.D.Known}} meters</span></div>
+{{if and .D.Set.Price .D.Known}}<div class="stat"><strong>{{printf "%.0f" (.D.Set.YearlyCost .D.Steady)}} {{.D.Set.Currency}}</strong><span>a year, if it stays like this</span></div>{{end}}
+<div class="stat {{if .D.Open}}bad{{end}}"><strong>{{.D.Open}}</strong><span>alerts nobody has taken</span></div>
+<div class="stat {{if .D.Silent}}warn{{end}}"><strong>{{.D.Silent}}</strong><span>meters without data</span></div>
+<div class="stat"><strong>{{.D.Found}}</strong><span>leaks to repair</span></div>
+</div>
+{{if not .D.Meters}}<section class="card"><h2>Start here</h2><ol><li>Enter your <a href="/calendars">working hours</a>.</li><li>Add your <a href="/meters">flow meters</a> and let them send readings.</li><li>Without a meter, begin with a <a href="/tests">leak test</a> and the list of <a href="/leaks">leaks</a>.</li></ol></section>{{else}}
+<h2>Meters</h2><div class="table-wrap"><table><thead><tr><th>Meter</th><th>State</th><th>Now</th><th class="num">Flow now</th><th class="num">Steady flow, last closed time</th><th class="num">Normal</th><th>Closed time</th></tr></thead><tbody>
+{{range .D.Meters}}<tr><td><a href="/meters/{{.ID}}">{{.Code}}</a> {{.Name}} <span class="hint">{{.Area}}</span></td><td>{{badge .Kind .State}}{{if .AlertID}} <a href="/alerts/{{.AlertID}}">A-{{.AlertID}}</a>{{end}}</td><td>{{if .Working}}working{{else}}closed{{end}}</td><td class="num">{{if .HasFlow}}{{num .Flow}} m³/h{{end}} <span class="hint">{{if .LastAt.IsZero}}never{{else}}{{ago .LastAt}}{{end}}</span></td><td class="num">{{if .Last.ID}}{{num .Last.Steady}} m³/h{{end}}</td><td class="num">{{if .Last.RefN}}{{num .Last.Ref}}{{end}}</td><td>{{if .Last.ID}}{{datetime .Last.From}}{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+<h2>Unresolved alerts</h2>{{template "alerttable" .D.Alerts}}
+<section class="card"><h2>Largest leaks to repair</h2>{{range .D.Leaks}}<p><a href="/leaks/{{.ID}}">{{.No}}</a> {{.Place}}, {{num .Flow}} l/min{{if $.D.Set.Price}}, {{printf "%.0f" ($.D.Set.YearlyCost .PerHour)}} {{$.D.Set.Currency}} a year{{end}}</p>{{else}}<p class="empty">No leak is waiting for a repair.</p>{{end}}<p><a href="/leaks">All leaks</a></p></section>
+</div>{{end}}

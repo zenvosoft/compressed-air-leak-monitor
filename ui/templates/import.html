@@ -1,0 +1,8 @@
+{{define "content"}}<section class="card"><h1>Import readings</h1><form method="post" action="/import" enctype="multipart/form-data">{{csrf $}}{{formerror .D}}
+<p>One reading per line: meter, time, value in the unit of the meter.</p>
+<pre>meter,at,value
+HALL-1,2026-12-22 22:00,34.5
+HALL-1,2026-12-22 22:15,21.0</pre>
+<p class="hint">Separate by comma, semicolon or tab. With semicolons and tabs, numbers may have a decimal comma. Times without a zone are local times of this server. All lines are stored, or none. Lines that are there already are skipped.</p>
+<p><label>File <input type="file" name="file" accept=".csv,.txt,text/csv"></label></p>{{textarea .D "list" "Or paste the lines"}}
+<button type="submit">Import</button></form></section>{{end}}

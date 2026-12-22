@@ -1,0 +1,16 @@
+{{define "content"}}{{$l := .D}}{{$s := .D.Set}}
+<div class="page-head"><h1>{{$l.No}} {{template "leakstatus" $l.LeakRow}}</h1><div class="actions">{{if and (eq $l.Status "found") (can $ "operator")}}<a class="button ghost" href="/leaks/{{$l.ID}}/edit">Edit</a>{{end}}</div></div>
+<section class="card"><dl class="facts"><dt>Place</dt><dd>{{$l.Place}}</dd><dt>Part</dt><dd>{{$l.Part}}</dd>{{if $l.Meter.ID}}<dt>Meter</dt><dd><a href="/meters/{{$l.Meter.ID}}">{{$l.Meter.Label}}</a></dd>{{end}}
+<dt>Flow</dt><dd>{{num $l.Flow}} l/min, {{if eq $l.How "hole"}}calculated from a hole of {{num $l.Hole}} mm at {{num $l.Pressure}} bar{{else if eq $l.How "measured"}}measured{{else}}estimated{{end}}</dd>
+<dt>In a year</dt><dd>{{printf "%.0f" ($s.Yearly $l.PerHour)}} m³, {{printf "%.0f" ($s.KWh ($s.Yearly $l.PerHour))}} kWh{{if $s.Price}}, {{printf "%.0f" ($s.YearlyCost $l.PerHour)}} {{$s.Currency}}{{end}}</dd>
+<dt>Found</dt><dd>{{datetime $l.FoundAt}} by {{$l.By}}</dd>{{if $l.Note}}<dt>Note</dt><dd>{{$l.Note}}</dd>{{end}}
+{{if $l.Repair}}<dt>Repair</dt><dd>{{$l.Repair}}, {{$l.FixedBy}} on {{datetime $l.FixedAt}}{{if $l.Spent}}, spent {{num $l.Spent}} {{$s.Currency}}{{end}}</dd>{{end}}
+{{if $l.CheckBy}}<dt>Last check</dt><dd>{{$l.CheckBy}} on {{datetime $l.CheckAt}}</dd>{{end}}{{if $l.Reason}}<dt>Accepted</dt><dd>{{$l.Reason}}</dd>{{end}}</dl></section>
+{{if can $ "operator"}}<div class="grid two">
+{{if eq $l.Status "found"}}<section class="card"><h2>Record the repair</h2><form method="post" action="/leaks/{{$l.ID}}/repair">{{csrf $}}{{input $l.F "repair" "What was done" "text" "required" "maxlength=300"}}{{input $l.F "spent" "Cost of the repair" "number" "step=any" "min=0"}}<button type="submit">Repaired</button></form><p class="hint">Take the pressure off this part of the network before you work on it.</p></section>
+{{if can $ "supervisor"}}<section class="card"><h2>Accept without a repair</h2><form method="post" action="/leaks/{{$l.ID}}/accept">{{csrf $}}{{input $l.F "reason" "Reason" "text" "required" "maxlength=300"}}<button type="submit" class="ghost">Accept</button></form></section>{{end}}{{end}}
+{{if eq $l.Status "repaired"}}<section class="card"><h2>Check under pressure</h2><form method="post" action="/leaks/{{$l.ID}}/check">{{csrf $}}<div class="actions"><button type="submit" name="result" value="tight">It is tight</button><button type="submit" name="result" value="leaks" class="ghost">It still leaks</button></div></form></section>{{end}}
+{{if or (eq $l.Status "tight") (eq $l.Status "accepted")}}<section class="card"><h2>Open again</h2><form method="post" action="/leaks/{{$l.ID}}/reopen">{{csrf $}}<button type="submit" class="ghost">Open again</button></form></section>{{end}}
+</div>{{end}}
+{{template "history" $l.History}}
+{{end}}
